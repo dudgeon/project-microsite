@@ -1,0 +1,417 @@
+<!doctype html>
+<!--
+  ============================================================================
+  FILE:        index.html  (site root)
+  PAGE ROLE:   Home page for the AI in Product Management (AIPM) microsite
+  NAV KEY:     home           (controls sidebar active-state)
+  LAYOUT:      home           (extends "default" layout in SSG terms)
+  PERMALINK:   /              (the canonical landing page)
+  ----------------------------------------------------------------------------
+  PAGE ANATOMY (top-to-bottom):
+    1. page-header               — H1 + lede + meta line (program lead, last-updated)
+    2. share-cta                 — wins / blockers banner  [TEMPLATE-REGION: share-cta]
+    3. section "The six tracks"  — 3x2 grid of track cards (data-driven from tracks)
+    4. section "Program content" — 3-up grid (data-driven from program data)
+    5. section "By line of business" — preview table (top 4 LOBs)
+    6. section "Stay in touch on Slack" — channels block (data-driven)
+    7. footer                    — Home/wins/blockers/changelog links [TEMPLATE-REGION: footer]
+  ----------------------------------------------------------------------------
+  DATA SOURCES THIS PAGE NEEDS (when ported to SSG):
+    * site.data.nav             — sidebar groups and order
+    * site.tracks (collection)  — for the 6 track cards
+    * site.data.program         — Recruiting / Comms / Special Projects POCs
+    * site.lobs (collection)    — first ~4 rows for the preview table
+    * site.data.channels        — the slack channel pills
+    * site.links.wins / site.links.blockers — configured share-cta URLs
+  ----------------------------------------------------------------------------
+  INTENTIONAL OMISSIONS - DO NOT REINTRODUCE:
+    * No "Recent updates" / changelog teaser on home (demoted per user spec).
+    * No "Current release" or version stamp in the meta line.
+    * Only the FOOTER link surfaces the changelog from this page.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AI in Product Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app" data-screen-label="Home — Direction A">
+  <!-- ==========================================================================
+     TEMPLATE-REGION START: sidebar  (SHARED PARTIAL — appears on every page)
+     --------------------------------------------------------------------------
+     Byte-identical on every page EXCEPT for which `.sidebar__link` carries
+     `is-active`. When porting to an SSG, extract this entire block into a
+     single partial / include / component. Drive the active-state from a
+     per-page key (e.g. nav_key: home | track-<slug> | lob-index | lob-<slug>
+     | changelog). Drive the Tracks group from data (the order is explicit,
+     not alphabetical). LOB statuses marked TBD become data-driven too.
+     See docs/HANDOFF.md §2 (sidebar) for the recommended data shape.
+     ========================================================================== -->
+  <aside class="sidebar">
+    <a class="sidebar__brand" href="index.html">
+      <div class="brand-logo">
+        <svg viewBox="0 0 240 60" preserveAspectRatio="xMidYMid meet" role="img" aria-label="AIPM logo placeholder">
+          <rect x="0.5" y="0.5" width="239" height="59" fill="#f7f8fa" stroke="#c9cdd6" stroke-dasharray="4 3" stroke-width="1" rx="4" />
+          <text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#5a6473" letter-spacing="3">WIDE LOGO</text>
+        </svg>
+      </div>
+      <span class="sidebar__brand-name">AI in Product Management</span>
+    </a>
+
+    <div class="sidebar__group">
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link is-active" href="index.html">Home</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">Tracks</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="tracks/tools-infrastructure.html"><span class="sidebar__link-num">01</span>Tools & Infrastructure</a></li>
+        <li><a class="sidebar__link" href="tracks/ai-fluency.html"><span class="sidebar__link-num">02</span>AI Fluency</a></li>
+        <li><a class="sidebar__link" href="tracks/context-augments.html"><span class="sidebar__link-num">03</span>Context & Augments</a></li>
+        <li><a class="sidebar__link" href="tracks/selection-recruiting.html"><span class="sidebar__link-num">04</span>Selection & Recruiting</a></li>
+        <li><a class="sidebar__link" href="tracks/tracking-measurement.html"><span class="sidebar__link-num">05</span>Tracking & Measurement</a></li>
+        <li><a class="sidebar__link" href="tracks/future-of-product.html"><span class="sidebar__link-num">06</span>Future of the Product</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">Program</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="index.html#program">Recruiting</a></li>
+        <li><a class="sidebar__link" href="index.html#program">Communications</a></li>
+        <li><a class="sidebar__link" href="index.html#program">Special Projects</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">By Line of Business</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="lobs/index.html">All LOBs</a></li>
+        <li><a class="sidebar__link" href="lobs/card.html">Card</a></li>
+        <li><a class="sidebar__link" href="#">Bank <span class="tbd">TBD</span></a></li>
+        <li><a class="sidebar__link" href="#">Wealth <span class="tbd">TBD</span></a></li>
+        <li><a class="sidebar__link" href="#">Commercial <span class="tbd">TBD</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">Share with us</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="index.html#share">Submit a win</a></li>
+        <li><a class="sidebar__link" href="index.html#share">Report a blocker</a></li>
+      </ul>
+    </div>
+  </aside>
+  <!-- TEMPLATE-REGION END: sidebar -->
+  <main class="main">
+    <!-- ==========================================================================
+     TEMPLATE-REGION START: topbar  (SHARED PARTIAL — appears on every page)
+     --------------------------------------------------------------------------
+     Contains the breadcrumb trail + decorative search box. The crumbs differ
+     per page; extract the topbar shell as a partial that takes a crumbs[]
+     array (each item is {label, href?} — last item omits href and gets
+     `.crumbs__current`). The search box is NON-FUNCTIONAL — either remove
+     it or wire to the org's search backend. See docs/HANDOFF.md §3.
+     ========================================================================== -->
+  <div class="topbar">
+      <div class="crumbs">
+        <span class="crumbs__current">Home</span>
+      </div>
+      <div class="topbar__actions">
+        <div class="search">
+          <span>Search the site</span>
+          <span class="search__kbd">⌘K</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATE-REGION END: topbar -->
+
+    <div class="content">
+
+
+    <!-- ==========================================================================
+         PAGE-CONTENT START: home
+         --------------------------------------------------------------------------
+         Everything between PAGE-CONTENT START and PAGE-CONTENT END is the
+         UNIQUE body of THIS page. When porting to an SSG this is what lives
+         in the page's layout body (`_layouts/home.html`). The surrounding
+         sidebar / topbar / footer come from the default layout / partials.
+         The footer below this region is also a shared partial (different
+         left-side caption per page) — see TEMPLATE-REGION: footer.
+         ========================================================================== -->
+
+      <!-- Hero -->
+      <header class="page-header">
+        <h1>AI in Product Management</h1>
+        <p class="page-header__lede">
+          A coordinated, cross-LOB program to help product managers do their best work
+          with AI &mdash; through better tools, shared context, ongoing fluency, and
+          measurable outcomes.
+        </p>
+        <div class="page-header__meta">
+          <span><strong>Last updated</strong> May 14, 2026</span>
+          <span><strong>Program lead</strong> Lead Name <span class="tbd">TBD</span></span>
+        </div>
+      </header>
+
+      <!-- Share with us banner -->
+      <!-- ==========================================================================
+     TEMPLATE-REGION START: share-cta  (SHARED PARTIAL — wins/blockers banner)
+     --------------------------------------------------------------------------
+     Appears on home, every track page, the LOB index, and each LOB hub.
+     The title and body vary per page; the two buttons always point at the
+     same wins/blockers URLs. Extract as `share-cta.html` partial that takes
+     (title, body, win_label?, blocker_label?). The two href="#" become
+     site.links.wins / site.links.blockers (configurable, not hardcoded).
+     See docs/HANDOFF.md §4 (wins/blockers).
+     ========================================================================== -->
+  <section id="share" class="share">
+        <div>
+          <h2 class="share__title">Tell us what's working &mdash; and what isn't</h2>
+          <p class="share__body">
+            Your wins help us spotlight what to scale. Your blockers help us
+            decide where to invest next. Both inputs go straight to the program team.
+          </p>
+        </div>
+        <div class="share__actions">
+          <a class="btn btn--primary" href="#">Submit a win</a>
+          <a class="btn btn--secondary" href="#">Report a blocker</a>
+        </div>
+      </section>
+  <!-- TEMPLATE-REGION END: share-cta -->
+
+      <!-- Tracks -->
+      <section class="section">
+        <div class="section__head">
+          <div class="section__title">
+            <h2>The five tracks</h2>
+            <p>Each track has a lead, sub-teams, and a public set of activities.</p>
+          </div>
+          <a class="section__link" href="#tracks-all">View all activities &rarr;</a>
+        </div>
+
+        <div class="grid grid--2">
+          <a class="card card--linky track-card" href="tracks/tools-infrastructure.html">
+            <span class="track-card__num">TRACK 01</span>
+            <h3 class="track-card__title">Tools &amp; Infrastructure</h3>
+            <p class="track-card__desc">The AI tooling, evaluation harnesses, and shared workspaces PMs rely on day-to-day.</p>
+            <div class="track-card__lead">
+              <div class="avatar avatar--md avatar--blue">JD</div>
+              <div class="track-card__lead-meta">
+                <span class="track-card__lead-name">Lead Name <span class="tbd">TBD</span></span>
+                <span class="track-card__lead-role">Track Lead</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="card card--linky track-card" href="tracks/ai-fluency.html">
+            <span class="track-card__num">TRACK 02</span>
+            <h3 class="track-card__title">AI Fluency</h3>
+            <p class="track-card__desc">Building durable skill across the PM org &mdash; from onboarding to certification to office hours.</p>
+            <div class="track-card__lead">
+              <div class="avatar avatar--md avatar--violet">MR</div>
+              <div class="track-card__lead-meta">
+                <span class="track-card__lead-name">Lead Name <span class="tbd">TBD</span></span>
+                <span class="track-card__lead-role">Track Lead</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="card card--linky track-card" href="tracks/context-augments.html">
+            <span class="track-card__num">TRACK 03</span>
+            <h3 class="track-card__title">Context &amp; Augments</h3>
+            <p class="track-card__desc">The shared knowledge, prompts, and connectors that make AI usefully aware of our company.</p>
+            <div class="track-card__lead">
+              <div class="avatar avatar--md avatar--green">AP</div>
+              <div class="track-card__lead-meta">
+                <span class="track-card__lead-name">Lead Name <span class="tbd">TBD</span></span>
+                <span class="track-card__lead-role">Track Lead</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="card card--linky track-card" href="tracks/selection-recruiting.html">
+            <span class="track-card__num">TRACK 04</span>
+            <h3 class="track-card__title">Selection &amp; Recruiting</h3>
+            <p class="track-card__desc">Hiring for AI fluency &mdash; rubrics, calibration, and partnerships with sourcing.</p>
+            <div class="track-card__lead">
+              <div class="avatar avatar--md avatar--amber">LK</div>
+              <div class="track-card__lead-meta">
+                <span class="track-card__lead-name">Lead Name <span class="tbd">TBD</span></span>
+                <span class="track-card__lead-role">Track Lead</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="card card--linky track-card" href="tracks/tracking-measurement.html">
+            <span class="track-card__num">TRACK 05</span>
+            <h3 class="track-card__title">Tracking &amp; Measurement</h3>
+            <p class="track-card__desc">Adoption, outcomes, ROI &mdash; how we know the program is actually working.</p>
+            <div class="track-card__lead">
+              <div class="avatar avatar--md avatar--rose">SC</div>
+              <div class="track-card__lead-meta">
+                <span class="track-card__lead-name">Lead Name <span class="tbd">TBD</span></span>
+                <span class="track-card__lead-role">Track Lead</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="card card--linky track-card" href="tracks/future-of-product.html">
+            <span class="track-card__num">TRACK 06</span>
+            <h3 class="track-card__title">Future of the Product</h3>
+            <p class="track-card__desc">Looking ahead &mdash; research, vision work, and prototyping the bets that aren't yet on a roadmap.</p>
+            <div class="track-card__lead">
+              <div class="avatar avatar--md avatar--teal">FP</div>
+              <div class="track-card__lead-meta">
+                <span class="track-card__lead-name">Lead Name <span class="tbd">TBD</span></span>
+                <span class="track-card__lead-role">Track Lead</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Program content -->
+      <section id="program" class="section">
+        <div class="section__head">
+          <div class="section__title">
+            <h2>Program content</h2>
+            <p>Cross-cutting workstreams owned by the program office.</p>
+          </div>
+        </div>
+
+        <div class="grid grid--3">
+          <div class="card">
+            <h3 style="font-size: var(--fs-15); margin-bottom: 4px;">Recruiting</h3>
+            <p class="muted" style="font-size: var(--fs-13); margin: 0 0 12px 0;">Hiring pipeline, rubric updates, partnerships.</p>
+            <div class="person">
+              <div class="avatar avatar--sm avatar--blue">PN</div>
+              <div class="person__name" style="font-size: var(--fs-13);">POC <span class="tbd">TBD</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size: var(--fs-15); margin-bottom: 4px;">Communications</h3>
+            <p class="muted" style="font-size: var(--fs-13); margin: 0 0 12px 0;">All-hands updates, newsletter, and external storytelling.</p>
+            <div class="person">
+              <div class="avatar avatar--sm avatar--violet">PN</div>
+              <div class="person__name" style="font-size: var(--fs-13);">POC <span class="tbd">TBD</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size: var(--fs-15); margin-bottom: 4px;">Special Projects</h3>
+            <p class="muted" style="font-size: var(--fs-13); margin: 0 0 12px 0;">Time-boxed bets that don't fit cleanly into a single track.</p>
+            <div class="person">
+              <div class="avatar avatar--sm avatar--green">PN</div>
+              <div class="person__name" style="font-size: var(--fs-13);">POC <span class="tbd">TBD</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOB Activities (preview) -->
+      <section class="section">
+        <div class="section__head">
+          <div class="section__title">
+            <h2>By line of business</h2>
+            <p>AIPM is company-wide, but each LOB runs its own activities. Find yours.</p>
+          </div>
+          <a class="section__link" href="lobs/index.html">See all LOBs &rarr;</a>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">Line of business</th>
+                <th style="width: 26%;">Primary POC</th>
+                <th>Highlight resources</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="lobs/card.html" class="table__lob">Card</a><span class="table__lob-sub">Consumer &amp; Small Business cards</span></td>
+                <td>
+                  <div class="person">
+                    <div class="avatar avatar--sm avatar--blue">PN</div>
+                    <div><div class="person__name" style="font-size: var(--fs-13);">POC <span class="tbd">TBD</span></div></div>
+                  </div>
+                </td>
+                <td><ul><li><a href="lobs/card.html">Card AIPM hub</a> &mdash; intake, office hours, demos</li><li>Card prompt library <span class="tbd">TBD</span></li></ul></td>
+              </tr>
+              <tr>
+                <td><span class="table__lob">Bank</span><span class="table__lob-sub">Retail &amp; Digital Bank</span></td>
+                <td><div class="person"><div class="avatar avatar--sm avatar--violet">PN</div><div><div class="person__name" style="font-size: var(--fs-13);">POC <span class="tbd">TBD</span></div></div></div></td>
+                <td><ul><li>Bank AIPM hub <span class="tbd">TBD</span></li><li>Branch-team prompt collection <span class="tbd">TBD</span></li></ul></td>
+              </tr>
+              <tr>
+                <td><span class="table__lob">Wealth</span><span class="table__lob-sub">Investing &amp; advisory</span></td>
+                <td><div class="person"><div class="avatar avatar--sm avatar--green">PN</div><div><div class="person__name" style="font-size: var(--fs-13);">POC <span class="tbd">TBD</span></div></div></div></td>
+                <td><ul><li>Wealth AIPM hub <span class="tbd">TBD</span></li></ul></td>
+              </tr>
+              <tr>
+                <td><span class="table__lob">Commercial</span><span class="table__lob-sub">Business banking &amp; treasury</span></td>
+                <td><div class="person"><div class="avatar avatar--sm avatar--amber">PN</div><div><div class="person__name" style="font-size: var(--fs-13);">POC <span class="tbd">TBD</span></div></div></div></td>
+                <td><ul><li>Commercial AIPM hub <span class="tbd">TBD</span></li></ul></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Slack channels -->
+      <section class="section">
+        <div class="section__head">
+          <div class="section__title">
+            <h2>Stay in touch on Slack</h2>
+            <p>Open channels &mdash; join whichever match how you want to plug in.</p>
+          </div>
+        </div>
+        <div class="channels">
+          <a class="channel" href="#">aipm-general<span class="channel__desc">main channel</span></a>
+          <a class="channel" href="#">aipm-announcements<span class="channel__desc">broadcast only</span></a>
+          <a class="channel" href="#">aipm-wins<span class="channel__desc">share what's working</span></a>
+          <a class="channel" href="#">aipm-blockers<span class="channel__desc">surface what isn't</span></a>
+          <a class="channel" href="#">aipm-tooling<span class="channel__desc">tools &amp; access</span></a>
+          <a class="channel" href="#">aipm-fluency<span class="channel__desc">learning &amp; office hours</span></a>
+          <a class="channel" href="#">aipm-card<span class="channel__desc">Card LOB</span></a>
+          <a class="channel" href="#">aipm-bank<span class="channel__desc">Bank LOB</span></a>
+        </div>
+      </section>
+
+      <!-- Recent updates section removed (changelog demoted) -->
+
+    <!-- PAGE-CONTENT END: home -->
+
+      <!-- ==========================================================================
+     TEMPLATE-REGION START: footer  (SHARED PARTIAL — varies slightly per page)
+     --------------------------------------------------------------------------
+     The footer left-side caption is page-specific ("AIPM · Track 01",
+     "AIPM · Card LOB", etc). The footer right-side links are: Home is always
+     present; "Submit a win" / "Report a blocker" / "Changelog" appear ONLY on
+     the home page footer (the changelog has intentionally been demoted to a
+     single home-page footer link — do not reintroduce it elsewhere). Drive
+     via `page.footer_label` + `page.show_changelog_in_footer` (default false).
+     ========================================================================== -->
+  <footer class="footer">
+        <div>AI in Product Management · An internal program</div>
+        <div class="row">
+          <a href="#share">Submit a win</a>
+          <span class="subtle">·</span>
+          <a href="#share">Report a blocker</a>
+          <span class="subtle">·</span>
+          <a href="changelog.html">Changelog</a>
+        </div>
+      </footer>
+  <!-- TEMPLATE-REGION END: footer -->
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

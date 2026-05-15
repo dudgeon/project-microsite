@@ -1,0 +1,410 @@
+<!doctype html>
+<!--
+  ============================================================================
+  FILE:        changelog.html
+  PAGE ROLE:   Release-notes-style changelog for the AIPM program
+  NAV KEY:     changelog
+  LAYOUT:      changelog       (extends "default")
+  PERMALINK:   /changelog/
+  ----------------------------------------------------------------------------
+  PAGE ANATOMY (top-to-bottom):
+    1. page-header                  — H1 + lede ("notable additions")
+    2. section (release stream)     — iterates _releases collection, newest first
+       Each .release card is rendered from `_includes/release.html` taking
+       (version, date, tag, headline, summary, groups{Added,Changed,Fixed}).
+    3. footer                       — [TEMPLATE-REGION: footer]
+  ----------------------------------------------------------------------------
+  DATA SOURCES (when ported to SSG):
+    * site.releases | sort: 'date' | reverse   — the release stream
+  ----------------------------------------------------------------------------
+  IMPORTANT — DEMOTION RULES:
+    The changelog has been intentionally DEMOTED in this design. Do NOT:
+      * Add the changelog back to the top-of-sidebar nav.
+      * Add a "Recent updates" section to the home page.
+      * Surface a `v1.x` version stamp in headers or sidebar branding.
+    The ONLY entry point from the rest of the site is the home page footer.
+  ----------------------------------------------------------------------------
+  PRINT BEHAVIOR (to add in SSG handoff):
+    The changelog is the most "printable" page. Consider adding @media print
+    rules to styles.css: hide .sidebar/.topbar, render the release stream as
+    a single column, print .release__meta inline above the headline rather
+    than as a sticky sidebar.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Changelog · AI in Product Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app" data-screen-label="Changelog">
+
+  <!-- ==========================================================================
+     TEMPLATE-REGION START: sidebar  (SHARED PARTIAL — appears on every page)
+     --------------------------------------------------------------------------
+     Byte-identical on every page EXCEPT for which `.sidebar__link` carries
+     `is-active`. When porting to an SSG, extract this entire block into a
+     single partial / include / component. Drive the active-state from a
+     per-page key (e.g. nav_key: home | track-<slug> | lob-index | lob-<slug>
+     | changelog). Drive the Tracks group from data (the order is explicit,
+     not alphabetical). LOB statuses marked TBD become data-driven too.
+     See docs/HANDOFF.md §2 (sidebar) for the recommended data shape.
+     ========================================================================== -->
+  <aside class="sidebar">
+    <a class="sidebar__brand" href="index.html">
+      <div class="brand-logo">
+        <svg viewBox="0 0 240 60" preserveAspectRatio="xMidYMid meet" role="img" aria-label="AIPM logo placeholder">
+          <rect x="0.5" y="0.5" width="239" height="59" fill="#f7f8fa" stroke="#c9cdd6" stroke-dasharray="4 3" stroke-width="1" rx="4" />
+          <text x="120" y="38" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#5a6473" letter-spacing="3">WIDE LOGO</text>
+        </svg>
+      </div>
+      <span class="sidebar__brand-name">AI in Product Management</span>
+    </a>
+
+    <div class="sidebar__group">
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="index.html">Home</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">Tracks</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="tracks/tools-infrastructure.html"><span class="sidebar__link-num">01</span>Tools & Infrastructure</a></li>
+        <li><a class="sidebar__link" href="tracks/ai-fluency.html"><span class="sidebar__link-num">02</span>AI Fluency</a></li>
+        <li><a class="sidebar__link" href="tracks/context-augments.html"><span class="sidebar__link-num">03</span>Context & Augments</a></li>
+        <li><a class="sidebar__link" href="tracks/selection-recruiting.html"><span class="sidebar__link-num">04</span>Selection & Recruiting</a></li>
+        <li><a class="sidebar__link" href="tracks/tracking-measurement.html"><span class="sidebar__link-num">05</span>Tracking & Measurement</a></li>
+        <li><a class="sidebar__link" href="tracks/future-of-product.html"><span class="sidebar__link-num">06</span>Future of the Product</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">Program</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="index.html#program">Recruiting</a></li>
+        <li><a class="sidebar__link" href="index.html#program">Communications</a></li>
+        <li><a class="sidebar__link" href="index.html#program">Special Projects</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">By Line of Business</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="lobs/index.html">All LOBs</a></li>
+        <li><a class="sidebar__link" href="lobs/card.html">Card</a></li>
+        <li><a class="sidebar__link" href="#">Bank <span class="tbd">TBD</span></a></li>
+        <li><a class="sidebar__link" href="#">Wealth <span class="tbd">TBD</span></a></li>
+        <li><a class="sidebar__link" href="#">Commercial <span class="tbd">TBD</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__label">Share with us</div>
+      <ul class="sidebar__nav">
+        <li><a class="sidebar__link" href="index.html#share">Submit a win</a></li>
+        <li><a class="sidebar__link" href="index.html#share">Report a blocker</a></li>
+      </ul>
+    </div>
+  </aside>
+  <!-- TEMPLATE-REGION END: sidebar -->
+
+  <main class="main">
+    <!-- ==========================================================================
+     TEMPLATE-REGION START: topbar  (SHARED PARTIAL — appears on every page)
+     --------------------------------------------------------------------------
+     Contains the breadcrumb trail + decorative search box. The crumbs differ
+     per page; extract the topbar shell as a partial that takes a crumbs[]
+     array (each item is {label, href?} — last item omits href and gets
+     `.crumbs__current`). The search box is NON-FUNCTIONAL — either remove
+     it or wire to the org's search backend. See docs/HANDOFF.md §3.
+     ========================================================================== -->
+  <div class="topbar">
+      <div class="crumbs">
+        <a href="index.html">Home</a>
+        <span class="crumbs__sep">/</span>
+        <span class="crumbs__current">Changelog</span>
+      </div>
+      <div class="topbar__actions">
+        <div class="search">
+          <span>Search the site</span>
+          <span class="search__kbd">⌘K</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATE-REGION END: topbar -->
+
+    <div class="content">
+
+
+    <!-- ==========================================================================
+         PAGE-CONTENT START: changelog
+         --------------------------------------------------------------------------
+         Everything between PAGE-CONTENT START and PAGE-CONTENT END is the
+         UNIQUE body of THIS page. When porting to an SSG this is what lives
+         in the page's layout body (`_layouts/changelog.html`). The surrounding
+         sidebar / topbar / footer come from the default layout / partials.
+         The footer below this region is also a shared partial (different
+         left-side caption per page) — see TEMPLATE-REGION: footer.
+         ========================================================================== -->
+
+      <header class="page-header">
+        <h1>Changelog</h1>
+        <p class="page-header__lede">
+          Notable additions to the AIPM program &mdash; new content, tools, and
+          commitments. Not every internal change is listed.
+        </p>
+      </header>
+
+      <section class="section" style="margin-top: var(--space-7);">
+
+        <!-- v1.6.0 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.6.0</span>
+            <span class="release__date">May 12, 2026</span>
+            <span class="release__tag release__tag--minor">Minor</span>
+          </div>
+          <div>
+            <h3 class="release__headline">PM AI Toolkit reaches all LOBs</h3>
+            <p class="muted" style="margin: 0;">
+              Rollout of the PM AI Toolkit is now complete across Card, Bank, Wealth, and Commercial.
+              The same onboarding flow, same prompt library, same access tiers &mdash; everywhere a PM lives.
+            </p>
+
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>PM AI Toolkit available to PMs in Wealth and Commercial</li>
+                <li>Standardized onboarding flow across all LOBs (~12 min)</li>
+                <li>Card prompt library: 8 new prompts for rewards-PM workflows</li>
+                <li>New section: <a href="lobs/index.html">By Line of Business</a></li>
+              </ul>
+            </div>
+            <div class="release__group">
+              <div class="release__group-title">Changed</div>
+              <ul>
+                <li>Office hours moved from Tuesdays to Wednesdays (attendance signal)</li>
+                <li>AIPM Fluency II rubric clarified around evals &amp; measurement</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- v1.5.2 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.5.2</span>
+            <span class="release__date">May 5, 2026</span>
+            <span class="release__tag release__tag--patch">Patch</span>
+          </div>
+          <div>
+            <h3 class="release__headline">Evaluation harness: prompt regression checks</h3>
+            <p class="muted" style="margin: 0;">
+              Shared prompts now run a nightly regression. If anything degrades, wins
+              and warnings both surface automatically in Slack.
+            </p>
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>Nightly regression on all prompts in the shared library</li>
+                <li>Auto-posts to #aipm-tooling on regressions &gt; 5%</li>
+                <li>Card-specific eval adapter <span class="tbd">TBD</span></li>
+              </ul>
+            </div>
+            <div class="release__group">
+              <div class="release__group-title">Fixed</div>
+              <ul>
+                <li>Onboarding flow no longer 404s for newly-provisioned accounts</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- v1.5.0 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.5.0</span>
+            <span class="release__date">April 24, 2026</span>
+            <span class="release__tag release__tag--minor">Minor</span>
+          </div>
+          <div>
+            <h3 class="release__headline">Interview rubric refresh</h3>
+            <p class="muted" style="margin: 0;">
+              The PM interview loop now formally evaluates AI fluency. Calibration
+              sessions begin May 19; new rubric is live in all loops as of today.
+            </p>
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>New "AI fluency" criterion across all PM interview loops</li>
+                <li>Sample questions, grading guidance, and calibration kit</li>
+                <li>Quarterly calibration cadence (next session: May 19)</li>
+              </ul>
+            </div>
+            <div class="release__group">
+              <div class="release__group-title">Changed</div>
+              <ul>
+                <li>"Problem framing" criterion updated to reference AI-assisted discovery</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- v1.4.0 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.4.0</span>
+            <span class="release__date">April 8, 2026</span>
+            <span class="release__tag release__tag--minor">Minor</span>
+          </div>
+          <div>
+            <h3 class="release__headline">Office Hours launched, certification path published</h3>
+            <p class="muted" style="margin: 0;">
+              Two long-running asks from the community ship together. Weekly office
+              hours per track, and a Fluency I/II/III certification path with
+              peer-reviewed portfolios.
+            </p>
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>Weekly office hours for each track (calendar in #aipm-fluency)</li>
+                <li>AIPM Fluency I / II / III certification path</li>
+                <li>Peer-review process for Fluency II/III portfolios</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- v1.3.0 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.3.0</span>
+            <span class="release__date">March 17, 2026</span>
+            <span class="release__tag release__tag--minor">Minor</span>
+          </div>
+          <div>
+            <h3 class="release__headline">Knowledge corpus v1: source-of-truth set</h3>
+            <p class="muted" style="margin: 0;">
+              The first vetted corpus is live. Every chunk is owned, dated, and
+              traceable; refresh cadence is documented per source.
+            </p>
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>Vetted knowledge corpus across PM playbooks, PRD templates, and design system</li>
+                <li>Provenance tracking on every chunk</li>
+                <li>Owner-of-record per source with refresh SLAs</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- v1.2.0 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.2.0</span>
+            <span class="release__date">February 25, 2026</span>
+            <span class="release__tag release__tag--minor">Minor</span>
+          </div>
+          <div>
+            <h3 class="release__headline">Tracking dashboard goes live</h3>
+            <p class="muted" style="margin: 0;">
+              First version of the AIPM adoption dashboard ships. Weekly-active PM
+              counts by tool and LOB, with cohort funnel from onboarding to fluency.
+            </p>
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>Self-serve adoption dashboard, refreshed nightly</li>
+                <li>Weekly active PM use by tool and LOB</li>
+                <li>Cohort funnel: onboarding → first prompt → Fluency I</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- v1.1.0 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.1.0</span>
+            <span class="release__date">January 30, 2026</span>
+            <span class="release__tag release__tag--minor">Minor</span>
+          </div>
+          <div>
+            <h3 class="release__headline">Five-track structure formalized</h3>
+            <p class="muted" style="margin: 0;">
+              After two months of pilots, the program now organizes around five
+              tracks, each with a named lead, an explicit scope, and a public
+              activity list.
+            </p>
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>Track 01 — <a href="tracks/tools-infrastructure.html">Tools &amp; Infrastructure</a></li>
+                <li>Track 02 — <a href="tracks/ai-fluency.html">AI Fluency</a></li>
+                <li>Track 03 — <a href="tracks/context-augments.html">Context &amp; Augments</a></li>
+                <li>Track 04 — <a href="tracks/selection-recruiting.html">Selection &amp; Recruiting</a></li>
+                <li>Track 05 — <a href="tracks/tracking-measurement.html">Tracking &amp; Measurement</a></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- v1.0.0 -->
+        <article class="release">
+          <div class="release__meta">
+            <span class="release__version"><span class="dot"></span>v1.0.0</span>
+            <span class="release__date">January 8, 2026</span>
+            <span class="release__tag release__tag--major">Major</span>
+          </div>
+          <div>
+            <h3 class="release__headline">AIPM is live</h3>
+            <p class="muted" style="margin: 0;">
+              Program officially launches with a charter, an exec sponsor, and a
+              cross-LOB working group. Initial scope: tools, fluency, and
+              measurement. Two additional tracks to follow.
+            </p>
+            <div class="release__group">
+              <div class="release__group-title">Added</div>
+              <ul>
+                <li>Program charter and exec sponsorship</li>
+                <li>Initial Slack channels (#aipm-general, #aipm-announcements, #aipm-wins, #aipm-blockers)</li>
+                <li>Wins &amp; blockers intake</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+    <!-- PAGE-CONTENT END: changelog -->
+
+      <!-- ==========================================================================
+     TEMPLATE-REGION START: footer  (SHARED PARTIAL — varies slightly per page)
+     --------------------------------------------------------------------------
+     The footer left-side caption is page-specific ("AIPM · Track 01",
+     "AIPM · Card LOB", etc). The footer right-side links are: Home is always
+     present; "Submit a win" / "Report a blocker" / "Changelog" appear ONLY on
+     the home page footer (the changelog has intentionally been demoted to a
+     single home-page footer link — do not reintroduce it elsewhere). Drive
+     via `page.footer_label` + `page.show_changelog_in_footer` (default false).
+     ========================================================================== -->
+  <footer class="footer">
+        <div>AI in Product Management · Changelog</div>
+        <div class="row">
+          <a href="index.html">Home</a>
+          <span class="subtle">·</span>
+          <a href="index.html#share">Submit a win</a>
+        </div>
+      </footer>
+  <!-- TEMPLATE-REGION END: footer -->
+
+    </div>
+  </main>
+</div>
+</body>
+</html>
